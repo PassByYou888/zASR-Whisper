@@ -1,0 +1,45 @@
+{
+  "app": "ASR",
+  "endpoint": "ipc:asr",
+  "out_dir": "${ASR_LAB_ROOT}/out",
+  "log_dir": "logs",
+  "default_model": "whisper-large-v3-turbo",
+  "max_audio_bytes": 268435456,
+  "worker_start_timeout_s": 240,
+  "worker_call_timeout_s": 300,
+  "models": {
+    "whisper-large-v3-turbo": {
+      "title": "Whisper large-v3-turbo multilingual speech recognition (faster-whisper / CTranslate2) - zASR-Whisper standalone edition",
+      "upstream": "https://github.com/SYSTRAN/faster-whisper",
+      "runtime": "faster-whisper / CTranslate2",
+      "license": "MIT",
+      "adapter": "whisper",
+      "aliases": [
+        "whisper",
+        "faster-whisper",
+        "fasterwhisper",
+        "whisper-large-v3",
+        "large-v3-turbo"
+      ],
+      "enabled": true,
+      "python": "${ASR_LAB_ROOT}/envs/whisper/Scripts/python.exe",
+      "model_dir": "${ASR_LAB_ROOT}/models/faster-whisper-large-v3-turbo",
+      "required_files": [
+        "model.bin",
+        "config.json",
+        "tokenizer.json",
+        "vocabulary.json",
+        "preprocessor_config.json"
+      ],
+      "device": "auto",
+      "compute_type": "auto",
+      "cpu_threads": 0,
+      "beam_size": 5,
+      "languages": [
+        "auto",
+        "af","am","ar","as","az","ba","be","bg","bn","bo","br","bs","ca","cs","cy","da","de","el","en","es","et","eu","fa","fi","fo","fr","gl","gu","ha","haw","he","hi","hr","ht","hu","hy","id","is","it","ja","jw","ka","kk","km","kn","ko","la","lb","ln","lo","lt","lv","mg","mi","mk","ml","mn","mr","ms","mt","my","ne","nl","nn","no","oc","pa","pl","ps","pt","ro","ru","sa","sd","si","sk","sl","sn","so","sq","sr","su","sv","sw","ta","te","tg","th","tk","tl","tr","tt","uk","ur","uz","vi","yi","yo","zh","yue"
+      ],
+      "notes": "Offline weights from ModelScope PassByYou888/faster-whisper-large-v3-turbo. CPU uses int8 by default; CUDA uses float32. Set ASR_DEVICE=cpu|cuda or ASR_COMPUTE_TYPE to override. Whisper outputs punctuated text directly; use_itn is accepted for API compatibility."
+    }
+  }
+}

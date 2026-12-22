@@ -1,0 +1,51 @@
+{
+  "schema": "zASR-Whisper-screenshots-v1",
+  "generated_on": "2026-12-23",
+  "source": "Real local runs of the zASR-Whisper service and demos on CPU",
+  "screenshots": [
+    {
+      "file": "demos/screenshots/1700_pascal_cli.jpg",
+      "demo": "_1700_ZASR_Whisper_CLI",
+      "kind": "cli",
+      "format": "JPEG",
+      "width": 1320,
+      "height": 548,
+      "bytes": 58771,
+      "sha256": "fe7631f9fc7390dfe2c60155f904854853580a66737b6c11348cafcd2ddab6f9",
+      "description": "Pascal CLI self-test 10/10 PASS terminal output (CPU)"
+    },
+    {
+      "file": "demos/screenshots/1701_webui_desktop.jpg",
+      "demo": "_1701_ZASR_Whisper_WebUI",
+      "kind": "webui_desktop",
+      "format": "JPEG",
+      "width": 1440,
+      "height": 840,
+      "bytes": 78811,
+      "sha256": "62531819f3864c9fa1bb974b215ed5eb00a92a3555c97cfaf3d44c746928b86a",
+      "description": "Responsive WebUI desktop transcription result for the English sample (CPU)"
+    },
+    {
+      "file": "demos/screenshots/1701_webui_mobile.jpg",
+      "demo": "_1701_ZASR_Whisper_WebUI",
+      "kind": "webui_mobile",
+      "format": "JPEG",
+      "width": 520,
+      "height": 1410,
+      "bytes": 66480,
+      "sha256": "3b02b630a1c4981d600d78ba2e74acbe0af87bbd00102f2a084e846239e8e414",
+      "description": "Responsive WebUI mobile layout transcription result for the English sample (CPU)"
+    },
+    {
+      "file": "demos/screenshots/1702_file_batch.jpg",
+      "demo": "_1702_ZASR_Whisper_FileReader",
+      "kind": "file_batch",
+      "format": "JPEG",
+      "width": 1180,
+      "height": 466,
+      "bytes": 50251,
+      "sha256": "c87f1d7771a6d41b2a403a91dcf2dfdbaf3dc58e2a2b3e80dbc06f29c167336d",
+      "description": "File batch transcription run with 3/3 English audio files completed (CPU)"
+    }
+  ]
+}

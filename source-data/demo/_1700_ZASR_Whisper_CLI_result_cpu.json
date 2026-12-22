@@ -1,0 +1,81 @@
+{
+  "demo": "_1700_ZASR_Whisper_CLI",
+  "time": "2026-12-23 01:28:59",
+  "endpoint": "ipc:asr",
+  "passed": 10,
+  "total": 10,
+  "ok": true,
+  "checks": [
+    {
+      "name": "service_ready",
+      "ok": true,
+      "detail": "ASR service ready: zASR-Whisper 1.0.0  app=ASR  default=whisper-large-v3-turbo  models=1  ready=0  transcribe=0  fail=0"
+    },
+    {
+      "name": "client_connect",
+      "ok": true,
+      "detail": "endpoint=ipc:asr"
+    },
+    {
+      "name": "info",
+      "ok": true,
+      "detail": "zASR-Whisper 1.0.0  app=ASR  default=whisper-large-v3-turbo  models=1  ready=0  transcribe=0  fail=0"
+    },
+    {
+      "name": "list_models",
+      "ok": true,
+      "detail": "count=1 default=whisper-large-v3-turbo whisper-large-v3-turbo=stopped"
+    },
+    {
+      "name": "list_languages",
+      "ok": true,
+      "detail": "count=101 default=auto"
+    },
+    {
+      "name": "transcribe_whisper",
+      "ok": true,
+      "detail": "[whisper-large-v3-turbo lang=en device=cpu] \"The tribal chieftain called for the boy and presented him with 50 pieces of gold.\"  audio=7.18s  elapsed=26.70s rtf=3.718"
+    },
+    {
+      "name": "error_unknown_model",
+      "ok": true,
+      "detail": "code=UNKNOWN_MODEL msg=unknown model 'no_such_model' (known: whisper-large-v3-turbo)"
+    },
+    {
+      "name": "error_missing_audio",
+      "ok": true,
+      "detail": "code=AUDIO_NOT_FOUND msg=audio file does not exist: definitely_missing_audio.wav"
+    },
+    {
+      "name": "model_ready",
+      "ok": true,
+      "detail": "whisper-large-v3-turbo=ready ready_total=1"
+    },
+    {
+      "name": "service_stopped",
+      "ok": true,
+      "detail": "service stopped"
+    }
+  ],
+  "transcriptions": [
+    {
+      "ok": true,
+      "model": "whisper-large-v3-turbo",
+      "text": "The tribal chieftain called for the boy and presented him with 50 pieces of gold.",
+      "language": "en",
+      "requested_language": "auto",
+      "emotion": "",
+      "event": "",
+      "device": "cpu",
+      "audio_path": "samples/en.mp3",
+      "audio_format": "mp3",
+      "sample_rate": 48000,
+      "duration_s": 7.18,
+      "elapsed_s": 26.697,
+      "rtf": 3.718,
+      "wall_ms": 33337.8,
+      "error_code": "",
+      "error_message": ""
+    }
+  ]
+}

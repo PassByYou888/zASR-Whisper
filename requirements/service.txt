@@ -1,0 +1,14 @@
+# zASR-Whisper control service, WebUI proxy and file-batch demo.
+# Python 3.10+ on Windows, Linux or macOS.
+#
+# The control service (asr_lf_service.py), the WebUI proxy (serve_web_demo.py)
+# and the file-batch demo (transcribe_files.py) use only the Python standard
+# library plus the vendored LingoFuse Python runtime under vendor/lingofuse.
+#
+# Required only for the LingoFuse HTTP Bridge (vendor/lingofuse/bridge.py),
+# which is used by the WebUI and file-batch demos:
+flask>=3.0
+# Required by the optional ModelScope SDK path in scripts/download_models.py;
+# the downloader also has a standard-library HTTPS fallback.
+requests>=2.31
+modelscope>=1.20.0

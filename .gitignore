@@ -1,0 +1,48 @@
+# zASR-Whisper — ignored paths
+# ---- runtime / generated ----
+/logs/
+/out/
+/data/
+/Temp/
+/Binary/
+demos/pascal/Binary/
+*.dcu
+*.exe
+*.o
+*.ppu
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+# ---- deployed native binaries (LingoFuse runtime: copy with fetch scripts) ----
+deploy/*.dll
+deploy/*.so
+deploy/*.dylib
+# ---- partial downloads ----
+*.part
+*.parts/
+# ---- model weights never live in the source repo (downloaded by scripts/download_models.py) ----
+/models/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.onnx
+*.bin
+*.msgpack
+*.h5
+*.tar.bz2
+# ---- local env / IDE ----
+.env
+.venv/
+*.local.json
+.idea/
+.vscode/
+*.bak
+*_result.json
+asr_service_std*.log
+# ---- keep verification evidence under source-data even though it is .log / _result.json ----
+!source-data/demo/*.log
+!source-data/demo/*_result.json
+!source-data/demo/*.json
+!source-data/demo/*.md

@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "target": "<data-root>/models/faster-whisper-large-v3-turbo",
+  "total_bytes": 1621437328,
+  "files": [
+    {
+      "file": "model.bin",
+      "bytes": 1617884929,
+      "ok": true
+    },
+    {
+      "file": "config.json",
+      "bytes": 3300,
+      "ok": true
+    },
+    {
+      "file": "tokenizer.json",
+      "bytes": 2480645,
+      "ok": true
+    },
+    {
+      "file": "vocabulary.json",
+      "bytes": 1068114,
+      "ok": true
+    },
+    {
+      "file": "preprocessor_config.json",
+      "bytes": 340,
+      "ok": true
+    }
+  ],
+  "missing": [],
+  "undersized": []
+}

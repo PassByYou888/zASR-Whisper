@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "data": {
+    "text": "The tribal chieftain called for the boy and presented him with 50 pieces of gold.",
+    "raw_text": "The tribal chieftain called for the boy and presented him with 50 pieces of gold.",
+    "language": "en",
+    "requested_language": "en",
+    "language_probability": 1.0,
+    "emotion": "",
+    "event": "",
+    "itn": true,
+    "tags": [],
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 7.0,
+        "text": "The tribal chieftain called for the boy and presented him with 50 pieces of gold."
+      }
+    ],
+    "duration_s": 7.18,
+    "sample_rate": 48000,
+    "channels": 1,
+    "elapsed_s": 14.571,
+    "rtf": 2.0293,
+    "device": "cpu",
+    "compute_type": "int8",
+    "audio_path": "samples/en.mp3",
+    "audio_bytes": 57441,
+    "model": "whisper-large-v3-turbo",
+    "model_id": "whisper-large-v3-turbo",
+    "audio_format": "mp3",
+    "requested_itn": true,
+    "wall_ms": 21766.8,
+    "audio_name": "en.mp3"
+  }
+}

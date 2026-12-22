@@ -1,0 +1,16 @@
+# zASR-Whisper model worker environment (the envs/whisper interpreter).
+# Verified with Python 3.12.10, faster-whisper 1.2.1 and CTranslate2 4.9.4 on CPU.
+#
+# CPU inference works with the default PyPI wheels below.
+# GPU (CUDA) inference uses the same faster-whisper package but requires a
+# CUDA-enabled CTranslate2 runtime and NVIDIA cuBLAS / cuDNN libraries on PATH;
+# see https://github.com/SYSTRAN/faster-whisper for the CUDA 12 + cuDNN 9 notes.
+faster-whisper>=1.2.0
+ctranslate2>=4.0.0
+numpy>=1.24
+soundfile>=0.12.1
+scipy>=1.10.0
+
+# Audio decoding is done with soundfile (+ scipy resampling), so PyAV is not
+# required by this project. Model downloading is handled separately by
+# scripts/download_models.py (standard-library HTTPS fallback or ModelScope SDK).

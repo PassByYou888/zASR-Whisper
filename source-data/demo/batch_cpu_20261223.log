@@ -1,0 +1,16 @@
+zASR-Whisper Batch File Transcription
+Input : <input>
+Model : whisper-large-v3-turbo | Language: auto | ITN: on
+Bridge: http://127.0.0.1:8082/ASR/asr.transcribe
+Files : 3
+------------------------------------------------------------------------------
+[1/3] OK   01_moon.wav          5.64s audio   25.02s infer  RTF 4.436  [en/cpu/int8]
+       The surface of the moon is made of rocks and dust. The outer layer of the moon is called the crust.
+[2/3] OK   02_atoms.wav         6.42s audio   24.87s infer  RTF 3.873  [en/cpu/int8]
+       Everything in the universe is made of matter. All matter is made of tiny particles called atoms.
+[3/3] OK   03_lions.wav         6.60s audio   24.96s infer  RTF 3.781  [en/cpu/int8]
+       Lions are the most social cats living in large groups called prides.
+------------------------------------------------------------------------------
+Summary: 3/3 succeeded | audio 18.66s | inference 74.85s | wall 75.33s
+JSON report: <out>\batch_report.json
+MD report  : <out>\batch_report.md

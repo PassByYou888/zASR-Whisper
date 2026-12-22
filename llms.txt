@@ -1,0 +1,61 @@
+# zASR-Whisper
+
+Single-backend speech-to-text project: Whisper large-v3-turbo through faster-whisper and CTranslate2, packaged as a LingoFuse service (App ASR, endpoint ipc:asr) with a Pascal client and CLI demo, a responsive WebUI and mobile web demo, and an audio-file batch transcription demo.
+
+## Identity
+
+- Project name: zASR-Whisper
+- Series rule: zASR is speech-to-text; zTTS is text-to-speech
+- Model id: whisper-large-v3-turbo
+- Model format: faster-whisper large-v3-turbo (CTranslate2)
+- Upstream runtime: faster-whisper 1.2.x on CTranslate2 4.x
+- License: original code Apache-2.0; model and runtime MIT
+
+## Capabilities
+
+- 100 Whisper languages plus automatic language detection (101 entries including auto)
+- Segment timestamps, language probability, punctuated text output
+- CPU inference verified with CTranslate2 int8; CUDA path supported with CTranslate2 CUDA and float32 default but not verified in this release
+- Offline transcription after model weights are installed
+- Pascal client units in clients/pascal; FPC 3.2.2 build verified
+- Responsive WebUI on port 8092 through LingoFuse HTTP Bridge on 127.0.0.1:8082
+- File-batch transcription with JSON and Markdown reports
+
+## Model source
+
+- Default ModelScope mirror: https://www.modelscope.cn/models/PassByYou888/faster-whisper-large-v3-turbo
+- Alternate Hugging Face source: https://huggingface.co/pengzhendong/faster-whisper-large-v3-turbo
+- Required files: model.bin, config.json, tokenizer.json, vocabulary.json, preprocessor_config.json
+- Total required bytes: 1621437328
+
+## Quick commands
+
+```powershell
+$env:ASR_LAB_ROOT = "<path-to-data-root>"
+python scripts\download_models.py --check
+python -X utf8 asr_lf_service.py --selftest --audio samples\en.mp3 --language en
+.\demos\pascal\Binary\_1700_ZASR_Whisper_CLI.exe --auto
+powershell -ExecutionPolicy Bypass -File demos\web\_1701_ZASR_Whisper_WebUI\start_web_demo.ps1
+python -X utf8 demos\file_batch\_1702_ZASR_Whisper_FileReader\transcribe_files.py --input samples --out-dir out_batch
+```
+
+## Verified results
+
+- Pascal CLI CPU: 10/10 PASS; en.mp3 (7.18 s) transcribed in 26.70 s, RTF 3.718, device cpu, compute type int8
+- One-shot self-test CPU: ok true; elapsed 14.10 s, RTF 1.9637
+- WebUI CPU: /api/sample ok true; elapsed 14.571 s, RTF 2.0293
+- File batch CPU: 3/3 succeeded; 18.66 s audio, 74.85 s inference
+- Model check: 5/5 required files, total 1621437328 bytes
+
+## Main files
+
+- asr_lf_service.py: LingoFuse ASR service
+- src/zasr/workers/whisper.py: faster-whisper worker adapter
+- config/service.json: single-model configuration and 101 languages
+- scripts/download_models.py: model downloader and verifier
+- clients/pascal/: Pascal client units
+- demos/pascal/_1700_ZASR_Whisper_CLI/: Pascal CLI demo
+- demos/web/_1701_ZASR_Whisper_WebUI/: WebUI and mobile demo
+- demos/file_batch/_1702_ZASR_Whisper_FileReader/: batch transcription demo
+- docs/: API, models, dependencies, demos, build and run
+- README.md: full English guide with real screenshots at the bottom

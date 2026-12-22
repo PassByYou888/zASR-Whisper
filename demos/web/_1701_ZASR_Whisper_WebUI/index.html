@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>zASR-Whisper · Speech to Text Studio</title>
+<style>
+:root {
+  --bg: #050d1a;
+  --panel: rgba(14, 27, 49, 0.86);
+  --line: rgba(125, 211, 252, 0.16);
+  --text: #f2f7ff;
+  --muted: #8fa6c5;
+  --cyan: #38bdf8;
+  --teal: #2dd4bf;
+  --violet: #a78bfa;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --shadow: 0 26px 70px rgba(0, 0, 0, 0.48);
+  --radius: 24px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  background:
+    radial-gradient(880px 520px at 6% -10%, rgba(56, 189, 248, 0.24), transparent 62%),
+    radial-gradient(760px 500px at 98% 2%, rgba(167, 139, 250, 0.23), transparent 64%),
+    radial-gradient(760px 560px at 52% 114%, rgba(45, 212, 191, 0.17), transparent 64%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.3;
+  background-image: linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, black, transparent 84%);
+}
+.wrap { width: min(1180px, 100%); margin: 0 auto; padding: 30px 24px 42px; position: relative; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.brand { display: flex; align-items: center; gap: 15px; min-width: 0; }
+.logo {
+  width: 54px; height: 54px; border-radius: 18px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  background: conic-gradient(from 200deg, #38bdf8, #2dd4bf, #a78bfa, #38bdf8);
+  box-shadow: 0 12px 34px rgba(56, 189, 248, 0.34), inset 0 0 0 1px rgba(255,255,255,0.25);
+  position: relative;
+}
+.logo::after { content: ""; position: absolute; inset: 5px; border-radius: 14px; background: #0a1730; }
+.logo svg { width: 29px; height: 29px; position: relative; z-index: 1; }
+h1 { margin: 0; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -0.03em; line-height: 1.08; }
+.subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; letter-spacing: 0.02em; }
+.status {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 9px 13px; border-radius: 999px; font-size: 12px; color: #cfe4ff;
+  border: 1px solid var(--line); background: rgba(7, 17, 33, 0.74); backdrop-filter: blur(10px);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.12); }
+.status.ok .dot { background: var(--teal); box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.14); }
+.status.bad .dot { background: var(--rose); box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.14); }
+.hero {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  padding: 20px 24px; margin-bottom: 18px; border-radius: 20px;
+  border: 1px solid var(--line);
+  background: linear-gradient(118deg, rgba(56, 189, 248, 0.12), rgba(167, 139, 250, 0.10) 54%, rgba(45, 212, 191, 0.09));
+  box-shadow: var(--shadow);
+}
+.hero h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.01em; }
+.hero p { margin: 0; color: #b9c9e2; font-size: 13px; line-height: 1.65; max-width: 760px; }
+.hero p b { color: #e4f1ff; font-weight: 600; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.pill { font-size: 11px; color: #c7d8f2; border: 1px solid rgba(148, 163, 184, 0.24); background: rgba(8, 17, 31, 0.44); padding: 5px 9px; border-radius: 999px; }
+.hero-badge { flex: 0 0 auto; text-align: right; }
+.hero-badge strong { display: block; font-size: 25px; letter-spacing: -0.04em; background: linear-gradient(100deg, #7dd3fc, #5eead4 52%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-badge span { font-size: 11px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(350px, 0.96fr); gap: 18px; align-items: stretch; }
+.grid > * { min-width: 0; }
+.card {
+  min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  background: linear-gradient(180deg, rgba(17, 32, 57, 0.9), rgba(9, 19, 37, 0.9));
+  box-shadow: var(--shadow); backdrop-filter: blur(16px); position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.card::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(125,211,252,0.55), transparent); }
+.card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.card-title { margin: 0; font-size: 15px; letter-spacing: 0.03em; display: flex; align-items: center; gap: 9px; }
+.card-title svg { width: 18px; height: 18px; color: var(--cyan); }
+.mini-tag { font-size: 11px; color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.chip {
+  cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.22); background: rgba(15, 28, 50, 0.72); color: #cfe0f8;
+  border-radius: 999px; padding: 7px 12px; font-size: 12px; transition: 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
+}
+.chip svg { width: 13px; height: 13px; color: var(--teal); }
+.chip:hover { border-color: rgba(56, 189, 248, 0.65); background: rgba(56, 189, 248, 0.12); transform: translateY(-1px); }
+.chip.active { border-color: rgba(45, 212, 191, 0.85); background: rgba(45, 212, 191, 0.14); color: #e7fffa; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.08); }
+.dropzone {
+  border: 1.5px dashed rgba(125, 211, 252, 0.32); border-radius: 18px; padding: 26px 18px;
+  background: linear-gradient(180deg, rgba(8, 20, 39, 0.72), rgba(7, 16, 31, 0.5));
+  text-align: center; cursor: pointer; transition: 0.2s ease; position: relative; overflow: hidden;
+}
+.dropzone:hover, .dropzone.drag { border-color: rgba(56, 189, 248, 0.85); background: rgba(56, 189, 248, 0.08); }
+.dropzone.has-file { border-style: solid; border-color: rgba(45, 212, 191, 0.5); background: rgba(45, 212, 191, 0.06); padding: 18px; }
+.dz-icon {
+  width: 52px; height: 52px; margin: 0 auto 11px; border-radius: 16px; display: grid; place-items: center;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.16));
+  border: 1px solid rgba(125, 211, 252, 0.28);
+}
+.dz-icon svg { width: 25px; height: 25px; color: #7dd3fc; }
+.dz-main { font-size: 14px; color: #e6f1ff; font-weight: 600; }
+.dz-sub { margin-top: 5px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.file-row { display: none; align-items: center; gap: 12px; text-align: left; }
+.file-row.show { display: flex; }
+.file-badge { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 13px; display: grid; place-items: center; background: rgba(45, 212, 191, 0.14); border: 1px solid rgba(45, 212, 191, 0.3); }
+.file-badge svg { width: 21px; height: 21px; color: #5eead4; }
+.file-info { min-width: 0; flex: 1; }
+.file-name { font-size: 13px; font-weight: 600; color: #e9f4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.file-clear { cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(8, 17, 32, 0.6); color: #c8d8ef; border-radius: 10px; padding: 7px 9px; font: inherit; font-size: 11px; }
+.file-clear:hover { border-color: rgba(251, 113, 133, 0.55); color: #ffd3da; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.field { border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(8, 17, 32, 0.55); border-radius: 14px; padding: 10px 12px; }
+.field label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 5px; letter-spacing: 0.02em; }
+.field select { width: 100%; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; font-size: 13px; }
+.field select option { color: #0b1830; }
+.field select:disabled { opacity: 0.8; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.toggle-row span { color: var(--muted); font-size: 11px; }
+.toggle-row b { display: block; color: var(--text); font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.switch { position: relative; width: 40px; height: 23px; flex: 0 0 auto; }
+.switch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; z-index: 2; }
+.slider { position: absolute; inset: 0; border-radius: 999px; background: rgba(100, 116, 139, 0.55); transition: 0.18s ease; }
+.slider::before { content: ""; position: absolute; width: 17px; height: 17px; left: 3px; top: 3px; border-radius: 50%; background: #e7f3ff; transition: 0.18s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+.switch input:checked + .slider { background: linear-gradient(100deg, #0ea5e9, #2dd4bf); }
+.switch input:checked + .slider::before { transform: translateX(17px); }
+.actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.btn-primary {
+  flex: 1; cursor: pointer; border: 0; border-radius: 15px; padding: 14px 18px;
+  color: #03121e; font: inherit; font-weight: 800; font-size: 15px; letter-spacing: 0.02em;
+  background: linear-gradient(102deg, #38bdf8, #2dd4bf 54%, #a7f3d0);
+  box-shadow: 0 14px 34px rgba(45, 212, 191, 0.24), inset 0 1px 0 rgba(255,255,255,0.45);
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; transition: 0.18s ease;
+}
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+.btn-primary:disabled { opacity: 0.6; cursor: wait; }
+.btn-primary svg { width: 18px; height: 18px; }
+.spinner { display: none; width: 17px; height: 17px; border: 2.5px solid rgba(3, 18, 30, 0.25); border-top-color: #03121e; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loading .spinner { display: inline-block; }
+.loading .btn-icon { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hint { color: var(--muted); font-size: 11px; line-height: 1.65; margin-top: 12px; }
+.hint b { color: #c5d7f0; font-weight: 600; }
+.output { min-height: 100%; }
+.placeholder { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 16px; }
+.placeholder-icon { width: 74px; height: 74px; border-radius: 24px; display: grid; place-items: center; margin-bottom: 16px; border: 1px solid rgba(125, 211, 252, 0.2); background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(167, 139, 250, 0.12)); }
+.placeholder-icon svg { width: 34px; height: 34px; color: #7dd3fc; }
+.placeholder strong { display: block; color: #e3f0ff; font-size: 15px; margin-bottom: 7px; }
+.placeholder span { font-size: 12.5px; line-height: 1.7; color: var(--muted); max-width: 300px; }
+.result { display: none; flex-direction: column; height: 100%; }
+.result.show { display: flex; }
+.transcript-box {
+  border: 1px solid rgba(125, 211, 252, 0.2); border-radius: 18px; padding: 17px 18px;
+  background: linear-gradient(180deg, rgba(8, 21, 41, 0.76), rgba(6, 15, 30, 0.62));
+  min-height: 124px; position: relative;
+}
+.transcript-box::before { content: "“"; position: absolute; right: 16px; top: 2px; font-size: 56px; line-height: 1; color: rgba(125, 211, 252, 0.13); font-family: Georgia, serif; }
+.transcript-text { font-size: 17px; line-height: 1.72; color: #f4f9ff; letter-spacing: 0.005em; position: relative; z-index: 1; overflow-wrap: anywhere; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.22); background: rgba(8, 17, 32, 0.6); color: #c6d8f0; }
+.tag b { color: #e7f4ff; font-weight: 600; }
+.tag.teal { border-color: rgba(45, 212, 191, 0.35); background: rgba(45, 212, 191, 0.1); color: #9ff3e8; }
+.tag.violet { border-color: rgba(167, 139, 250, 0.35); background: rgba(167, 139, 250, 0.1); color: #d5c8ff; }
+.tag.cyan { border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); color: #b8e6ff; }
+.meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 13px; }
+.meta { border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 13px; padding: 10px 11px; background: rgba(6, 15, 29, 0.5); min-width: 0; }
+.meta b { display: block; font-size: 14px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: #eef7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta span { color: var(--muted); font-size: 10.5px; letter-spacing: 0.03em; text-transform: uppercase; }
+.result-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.perf { color: var(--muted); font-size: 11px; line-height: 1.55; }
+.perf b { color: #bfe9ff; font-weight: 600; }
+.btn-row { display: flex; gap: 8px; }
+.btn-ghost { cursor: pointer; text-decoration: none; color: #d9ecff; border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(56, 189, 248, 0.08); border-radius: 11px; padding: 9px 12px; font: inherit; font-size: 11.5px; transition: 0.18s ease; display: inline-flex; align-items: center; gap: 6px; }
+.btn-ghost:hover { background: rgba(56, 189, 248, 0.16); border-color: rgba(125, 211, 252, 0.5); }
+.btn-ghost svg { width: 13px; height: 13px; }
+.error-box { margin-top: 12px; border: 1px solid rgba(251, 113, 133, 0.36); background: rgba(251, 113, 133, 0.10); color: #ffd3da; border-radius: 13px; padding: 11px 12px; font-size: 12px; line-height: 1.6; display: none; white-space: pre-wrap; }
+.error-box.show { display: block; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; padding: 0 4px; color: var(--muted); font-size: 11px; }
+.foot b { color: #c5d7f0; font-weight: 600; }
+@media (max-width: 900px) {
+  .wrap { padding: 22px 15px 32px; }
+  header { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
+  .status { margin-left: 69px; }
+  .hero { padding: 17px; align-items: flex-start; }
+  .hero-badge { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .card { padding: 18px; border-radius: 21px; }
+  .placeholder { padding: 26px 10px 18px; }
+}
+@media (max-width: 560px) {
+  .logo { width: 48px; height: 48px; border-radius: 15px; }
+  .logo::after { inset: 4px; border-radius: 12px; }
+  .status { margin-left: 0; }
+  h1 { font-size: 24px; }
+  .subtitle { font-size: 12px; }
+  .mini-tag { white-space: normal; }
+  .controls { grid-template-columns: 1fr; }
+  .meta-grid { grid-template-columns: 1fr 1fr; }
+  .transcript-text { font-size: 16px; }
+  .actions { flex-direction: column; align-items: stretch; }
+  .result-foot { align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>zASR Whisper</h1>
+        <p class="subtitle">Speech to Text Studio · Powered by LingoFuse HTTP Bridge</p>
+      </div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">Checking service...</span></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>Turn speech into accurate text — privately on this machine</h2>
+      <p>Drop in an audio clip or try a built-in sample. Requests travel from this page to the <b>LingoFuse HTTP Bridge</b> (<b>POST /ASR/asr.transcribe</b>) and then to the resident <b>ipc:asr</b> service, where <b>faster-whisper-large-v3-turbo</b> transcribes locally.</p>
+      <div class="pill-row">
+        <span class="pill">faster-whisper large-v3-turbo · 1.62 GB</span>
+        <span class="pill">99 languages</span>
+        <span class="pill">Auto language detection</span>
+        <span class="pill">Segment timestamps</span>
+        <span class="pill">Phone / tablet / desktop</span>
+      </div>
+    </div>
+    <div class="hero-badge"><strong>Bridge → ipc:asr</strong><span>LingoFuse standard HTTP POST protocol</span></div>
+  </section>
+
+  <main class="grid">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+          Audio Input
+        </h2>
+        <span class="mini-tag">WAV · MP3 · FLAC · M4A · OGG · 128 MB max</span>
+      </div>
+
+      <div class="chips">
+        <button class="chip" id="sampleEn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3Z"/></svg>
+          English sample
+        </button>
+        <button class="chip" id="sampleZh" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3Z"/></svg>
+          Chinese sample
+        </button>
+      </div>
+
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose or drop an audio file">
+        <input type="file" id="fileInput" accept=".wav,.mp3,.flac,.m4a,.ogg,.opus,.aac,.wma,.webm,audio/*" hidden>
+        <div id="dzEmpty">
+          <div class="dz-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3"/></svg>
+          </div>
+          <div class="dz-main">Drop an audio file here</div>
+          <div class="dz-sub">or click to browse your device · the file is processed locally</div>
+        </div>
+        <div class="file-row" id="fileRow">
+          <div class="file-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div class="file-info">
+            <div class="file-name" id="fileName">audio.wav</div>
+            <div class="file-meta" id="fileMeta">ready to transcribe</div>
+          </div>
+          <button class="file-clear" id="fileClear" type="button">Remove</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="language">SPOKEN LANGUAGE</label>
+          <select id="language">
+            <option value="auto" selected>Auto detect</option>
+            <option value="en">English</option>
+            <option value="zh">Chinese</option>
+            <option value="yue">Cantonese</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="es">Spanish</option>
+            <option value="ru">Russian</option>
+            <option value="ar">Arabic</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modelBox">MODEL</label>
+          <select id="modelBox" disabled>
+            <option>whisper-large-v3-turbo · CPU int8</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="goBtn" type="button">
+          <span class="spinner" aria-hidden="true"></span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          <span id="goLabel">Transcribe audio</span>
+        </button>
+      </div>
+      <div class="hint"><b>Private by design.</b> Audio stays on this computer. The browser uploads it only to this local demo server, which forwards the local file path to the resident LingoFuse service.</div>
+      <div class="error-box" id="errorBox"></div>
+    </section>
+
+    <section class="card output">
+      <div class="card-head">
+        <h2 class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></svg>
+          Transcript
+        </h2>
+        <span class="mini-tag">faster-whisper-large-v3-turbo</span>
+      </div>
+
+      <div class="placeholder" id="placeholder">
+        <div class="placeholder-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4"/><path d="M7 11h7"/><path d="M16 10v4"/><path d="M19 12v1"/></svg>
+        </div>
+        <strong>Your transcript will appear here</strong>
+        <span>Pick a sample or upload an audio clip, then press <b>Transcribe audio</b>. You will see the text, detected language, compute device, and speed.</span>
+      </div>
+
+      <div class="result" id="result">
+        <div class="transcript-box">
+          <div class="transcript-text" id="transcriptText"></div>
+          <div class="tag-row" id="tagRow"></div>
+        </div>
+        <div class="meta-grid">
+          <div class="meta"><b id="mLang">—</b><span>Language</span></div>
+          <div class="meta"><b id="mDevice">—</b><span>Device</span></div>
+          <div class="meta"><b id="mCompute">—</b><span>Compute type</span></div>
+          <div class="meta"><b id="mLangProb">—</b><span>Language confidence</span></div>
+          <div class="meta"><b id="mDur">—</b><span>Audio length</span></div>
+          <div class="meta"><b id="mElapsed">—</b><span>Processing time</span></div>
+        </div>
+        <div class="result-foot">
+          <div class="perf" id="perfLine"></div>
+          <div class="btn-row">
+            <button class="btn-ghost" id="copyBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              Copy text
+            </button>
+            <button class="btn-ghost" id="downloadBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+              Download .txt
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div><b>zASR-Whisper</b> · App ASR · endpoint ipc:asr · single-model release</div>
+    <div>Local service → LingoFuse HTTP Bridge → Browser UI · No audio leaves this machine</div>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { file: null, sample: null, busy: false, lastText: '' };
+
+function setStatus(kind, text) {
+  const el = $('status');
+  el.className = 'status' + (kind ? ' ' + kind : '');
+  $('statusText').textContent = text;
+}
+
+function showError(msg) {
+  const box = $('errorBox');
+  box.textContent = msg || '';
+  box.classList.toggle('show', !!msg);
+}
+
+function fmtBytes(n) {
+  if (!n && n !== 0) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(2) + ' MB';
+}
+
+function fmtSec(s) {
+  const v = Number(s || 0);
+  if (!isFinite(v)) return '0.00 s';
+  return v.toFixed(v < 10 ? 2 : 1) + ' s';
+}
+
+function cap(s) {
+  s = String(s || '').trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—';
+}
+
+function updateFileUI() {
+  const dz = $('dropzone');
+  const row = $('fileRow');
+  const empty = $('dzEmpty');
+  if (state.sample) {
+    const lang = state.sample === 'zh.mp3' ? 'Chinese' : 'English';
+    $('fileName').textContent = 'Built-in sample · ' + state.sample;
+    $('fileMeta').textContent = lang + ' voice clip · ready to transcribe';
+    row.classList.add('show'); empty.style.display = 'none'; dz.classList.add('has-file');
+    $('sampleEn').classList.toggle('active', state.sample === 'en.mp3');
+    $('sampleZh').classList.toggle('active', state.sample === 'zh.mp3');
+  } else if (state.file) {
+    $('fileName').textContent = state.file.name;
+    $('fileMeta').textContent = fmtBytes(state.file.size) + ' · ' + (state.file.type || 'audio file') + ' · ready';
+    row.classList.add('show'); empty.style.display = 'none'; dz.classList.add('has-file');
+    $('sampleEn').classList.remove('active'); $('sampleZh').classList.remove('active');
+  } else {
+    row.classList.remove('show'); empty.style.display = ''; dz.classList.remove('has-file');
+    $('sampleEn').classList.remove('active'); $('sampleZh').classList.remove('active');
+  }
+}
+
+function clearSelection() {
+  state.file = null; state.sample = null;
+  $('fileInput').value = '';
+  showError(''); updateFileUI();
+}
+
+function chooseSample(name, lang) {
+  if (state.busy) return;
+  state.file = null; state.sample = name;
+  $('fileInput').value = '';
+  $('language').value = lang;
+  showError(''); updateFileUI();
+}
+
+function chooseFile(file) {
+  if (!file) return;
+  const okExt = /\.(wav|mp3|flac|m4a|ogg|opus|aac|wma|webm)$/i.test(file.name || '');
+  if (!okExt) { showError('Unsupported file type. Please choose a WAV, MP3, FLAC, M4A, OGG, OPUS, AAC, WMA, or WEBM audio file.'); return; }
+  if (file.size > 128 * 1024 * 1024) { showError('That file is larger than the 128 MB upload limit. Try a shorter clip.'); return; }
+  state.file = file; state.sample = null;
+  showError(''); updateFileUI();
+}
+
+function renderResult(data) {
+  const text = String(data.text || '').trim();
+  state.lastText = text;
+  $('placeholder').style.display = 'none';
+  $('result').classList.add('show');
+  $('transcriptText').textContent = text || '(no speech recognized)';
+  const tags = [];
+  tags.push('<span class="tag teal">faster-whisper-large-v3-turbo</span>');
+  tags.push('<span class="tag cyan">' + cap(data.language || 'unknown') + '</span>');
+  if (data.compute_type) tags.push('<span class="tag violet">' + cap(data.compute_type) + '</span>');
+  if (data.segments && data.segments.length) tags.push('<span class="tag">' + data.segments.length + ' segment' + (data.segments.length > 1 ? 's' : '') + '</span>');
+  tags.push('<span class="tag">ITN flag ' + (data.itn === false ? 'off' : 'on') + '</span>');
+  $('tagRow').innerHTML = tags.join('');
+  $('mLang').textContent = cap(data.language || data.requested_language || '—');
+  $('mDevice').textContent = String(data.device || '—').toUpperCase();
+  $('mCompute').textContent = String(data.compute_type || '—').toUpperCase();
+  const prob = Number(data.language_probability || 0);
+  $('mLangProb').textContent = prob > 0 ? (prob * 100).toFixed(0) + '%' : '—';
+  $('mDur').textContent = fmtSec(data.duration_s);
+  $('mElapsed').textContent = fmtSec(data.elapsed_s);
+  const rtf = Number(data.rtf || 0);
+  const speedup = rtf > 0 ? (1 / rtf).toFixed(1) + '× realtime' : '—';
+  $('perfLine').innerHTML = '<b>' + fmtSec(data.elapsed_s) + '</b> for <b>' + fmtSec(data.duration_s) + '</b> of audio · <b>' + speedup + '</b> · RTF <b>' + rtf.toFixed(3) + '</b> · model <b>' + (data.model_id || data.model || 'whisper-large-v3-turbo') + '</b>';
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  $('goBtn').disabled = busy;
+  $('goBtn').classList.toggle('loading', busy);
+  $('goLabel').textContent = busy ? 'Transcribing audio...' : 'Transcribe audio';
+}
+
+async function transcribe() {
+  if (state.busy) return;
+  if (!state.sample && !state.file) { showError('Choose an audio file or a built-in sample first.'); return; }
+  showError('');
+  setBusy(true);
+  const language = $('language').value || 'auto';
+  const useItn = true;
+  try {
+    let res;
+    if (state.sample) {
+      res = await fetch('/api/sample', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: state.sample, language, use_itn: useItn })
+      });
+    } else {
+      const qs = new URLSearchParams({ language, use_itn: useItn ? '1' : '0', model: 'whisper-large-v3-turbo' });
+      res = await fetch('/api/transcribe?' + qs.toString(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(state.file.name) },
+        body: state.file
+      });
+    }
+    let obj;
+    try { obj = await res.json(); } catch (e) { throw new Error('Server returned HTTP ' + res.status); }
+    if (!res.ok || !obj.ok) {
+      const err = obj.error || {};
+      throw new Error((err.code ? '[' + err.code + '] ' : '') + (err.message || 'Transcription failed'));
+    }
+    renderResult(obj.data || {});
+  } catch (e) {
+    showError(e && e.message ? e.message : String(e));
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function copyText() {
+  if (!state.lastText) return;
+  try {
+    await navigator.clipboard.writeText(state.lastText);
+    const old = $('copyBtn').lastChild.textContent;
+    $('copyBtn').lastChild.textContent = ' Copied!';
+    setTimeout(() => { $('copyBtn').lastChild.textContent = old; }, 1400);
+  } catch (e) {
+    showError('Clipboard is not available in this browser context. Select the text manually.');
+  }
+}
+
+function downloadText() {
+  if (!state.lastText) return;
+  const blob = new Blob([state.lastText + '\n'], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zASR-Whisper-transcript.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+async function checkHealth() {
+  try {
+    const r = await fetch('/api/health', { cache: 'no-store' });
+    const obj = await r.json();
+    if (r.ok && obj.ok) setStatus('ok', 'ASR service online');
+    else setStatus('bad', 'Bridge or ASR service offline');
+  } catch (e) {
+    setStatus('bad', 'Demo server unreachable');
+  }
+}
+
+$('sampleEn').addEventListener('click', () => chooseSample('en.mp3', 'en'));
+$('sampleZh').addEventListener('click', () => chooseSample('zh.mp3', 'zh'));
+$('fileInput').addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) chooseFile(e.target.files[0]); });
+$('dropzone').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (!state.busy) $('fileInput').click(); });
+$('dropzone').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !state.busy) { e.preventDefault(); $('fileInput').click(); } });
+['dragenter', 'dragover'].forEach((ev) => $('dropzone').addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); $('dropzone').classList.add('drag'); }));
+['dragleave', 'drop'].forEach((ev) => $('dropzone').addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); $('dropzone').classList.remove('drag'); }));
+$('dropzone').addEventListener('drop', (e) => { if (state.busy) return; const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) chooseFile(f); });
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => e.preventDefault());
+$('fileClear').addEventListener('click', (e) => { e.stopPropagation(); if (!state.busy) clearSelection(); });
+$('goBtn').addEventListener('click', transcribe);
+$('copyBtn').addEventListener('click', copyText);
+$('downloadBtn').addEventListener('click', downloadText);
+$('fileInput').addEventListener('click', (e) => e.stopPropagation());
+checkHealth();
+setInterval(checkHealth, 15000);
+
+// Optional screenshot/automation hook: /?demo=en or /?demo=zh selects the built-in
+// sample and transcribes it automatically. Normal visits do nothing.
+(function autoDemo() {
+  const p = new URLSearchParams(window.location.search);
+  const demo = (p.get('demo') || '').toLowerCase();
+  if (demo === 'en' || demo === 'zh') {
+    chooseSample(demo + '.mp3', demo === 'zh' ? 'zh' : 'en');
+    setTimeout(transcribe, 250);
+  }
+})();
+</script>
+</body>
+</html>

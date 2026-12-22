@@ -1,0 +1,144 @@
+# -*- coding: utf-8 -*-
+"""Wire protocol shared by the Python ASR service and its clients.
+
+A call carries UTF-8 JSON text.  The Pascal client sends it through
+``LF.TDataHandle.WriteStringBytes`` and reads the reply with
+``ReadStringBytes`` - the convention LingoFuse serialises as
+``write_json`` / ``read_json``.
+
+Request (``data`` is optional)::
+
+    {"v":1, "seq":7, "data": { ... }}
+
+Success::
+
+    {"ok":true, "v":1, "api":"asr.transcribe", "data":{...}, "meta":{...}}
+
+Failure::
+
+    {"ok":false, "v":1, "api":"asr.transcribe",
+     "error":{"code":"AUDIO_NOT_FOUND", "message":"...", "detail":"..."},
+     "meta":{...}}
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from typing import Any, Dict, Optional, Tuple
+
+PROTOCOL_VERSION = 1
+
+E_BAD_REQUEST = "BAD_REQUEST"
+E_UNKNOWN_API = "UNKNOWN_API"
+E_UNKNOWN_MODEL = "UNKNOWN_MODEL"
+E_MODEL_DISABLED = "MODEL_DISABLED"
+E_MODEL_NOT_READY = "MODEL_NOT_READY"
+E_MODEL_MISSING = "MODEL_MISSING"
+E_MODEL_INCOMPLETE = "MODEL_INCOMPLETE"
+E_MODEL_LOAD_FAILED = "MODEL_LOAD_FAILED"
+E_AUDIO_REQUIRED = "AUDIO_REQUIRED"
+E_AUDIO_NOT_FOUND = "AUDIO_NOT_FOUND"
+E_AUDIO_EMPTY = "AUDIO_EMPTY"
+E_AUDIO_TOO_LARGE = "AUDIO_TOO_LARGE"
+E_AUDIO_UNSUPPORTED = "AUDIO_UNSUPPORTED"
+E_LANGUAGE_UNSUPPORTED = "LANGUAGE_UNSUPPORTED"
+E_INFERENCE_FAILED = "INFERENCE_FAILED"
+E_INTERNAL = "INTERNAL"
+
+
+class ProtocolError(Exception):
+    """Raised by handlers to return a specific code instead of INTERNAL."""
+
+    def __init__(self, code: str, message: str, detail: Optional[str] = None) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.detail = detail
+
+
+def dumps(obj: Any) -> str:
+    """Compact UTF-8 JSON keeping non-ASCII readable."""
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
+def _meta(api: str, uid: str, started: float) -> Dict[str, Any]:
+    return {
+        "elapsed_ms": round((time.perf_counter() - started) * 1000.0, 3),
+        "uid": uid or "",
+        "ts": int(time.time()),
+        "api": api,
+    }
+
+
+def ok(api: str, data: Any, uid: str = "", started: Optional[float] = None) -> Dict[str, Any]:
+    return {
+        "ok": True,
+        "v": PROTOCOL_VERSION,
+        "api": api,
+        "data": data if data is not None else {},
+        "meta": _meta(api, uid, started if started is not None else time.perf_counter()),
+    }
+
+
+def error(
+    api: str,
+    code: str,
+    message: str,
+    detail: Optional[str] = None,
+    uid: str = "",
+    started: Optional[float] = None,
+) -> Dict[str, Any]:
+    err: Dict[str, Any] = {"code": code, "message": message}
+    if detail:
+        err["detail"] = str(detail)[-1500:]
+    return {
+        "ok": False,
+        "v": PROTOCOL_VERSION,
+        "api": api,
+        "error": err,
+        "meta": _meta(api, uid, started if started is not None else time.perf_counter()),
+    }
+
+
+def parse_request(body: Any) -> Tuple[Dict[str, Any], Optional[int]]:
+    """Return ``(params, seq)`` from enveloped JSON, bare params or None."""
+    if body is None:
+        return {}, None
+    if isinstance(body, (bytes, bytearray)):
+        body = bytes(body).rstrip(b"\x00").decode("utf-8", errors="replace")
+    if isinstance(body, str):
+        text = body.strip("\x00").strip()
+        if not text:
+            return {}, None
+        try:
+            body = json.loads(text)
+        except Exception as exc:  # noqa: BLE001
+            raise ProtocolError(E_BAD_REQUEST, "request body is not valid JSON: %s" % exc)
+    if not isinstance(body, dict):
+        raise ProtocolError(E_BAD_REQUEST, "request body must be a JSON object")
+    seq = body.get("seq")
+    if isinstance(seq, bool) or not isinstance(seq, int):
+        seq = None
+    if "data" in body:
+        data = body.get("data")
+        if data is None:
+            return {}, seq
+        if not isinstance(data, dict):
+            raise ProtocolError(E_BAD_REQUEST, "'data' must be a JSON object")
+        return data, seq
+    return {k: v for k, v in body.items() if k not in ("v", "seq")}, seq
+
+
+def classify(exc: BaseException) -> Tuple[str, str, str]:
+    """Map an exception to (code, message, detail)."""
+    if isinstance(exc, ProtocolError):
+        return exc.code, exc.message, exc.detail or ""
+    name = type(exc).__name__
+    text = str(exc) or name
+    low = text.lower()
+    if "out of memory" in low or "cannot allocate" in low:
+        return E_MODEL_LOAD_FAILED, "not enough memory to run the model", text
+    if name in ("ValueError", "TypeError", "KeyError"):
+        return E_BAD_REQUEST, text, ""
+    return E_INFERENCE_FAILED, text, ""
