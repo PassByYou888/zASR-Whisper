@@ -163,6 +163,8 @@ The client units are in `clients/pascal/`. The CLI source is `demos/pascal/_1700
 ### Build with the helper script
 
 ```powershell
+Pascal Make alternative: `pmmake demos\pascal\pmmake.pms --build --mode=Release` generates/corrects the `.lpi` project and builds via lazbuild (Z core units must be on the global FPC path; the executable name follows the `.lpr` base name).
+
 powershell -ExecutionPolicy Bypass -File scripts\build_pascal_demo.ps1 `
   -Fpc "<path-to-fpc.exe>" `
   -ZCoreDir "<folder containing Z.Core.pas>" `

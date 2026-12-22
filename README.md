@@ -125,6 +125,8 @@ If the LingoFuse native DLLs are not in `deploy\`, run `scripts\fetch_runtime.ps
 ### 5. Build and run the Pascal CLI demo
 
 ```powershell
+Pascal Make alternative: `pmmake demos\pascal\pmmake.pms --build --mode=Release` generates/corrects the `.lpi` project and builds via lazbuild (Z core units must be on the global FPC path; the executable name follows the `.lpr` base name).
+
 powershell -ExecutionPolicy Bypass -File scripts\build_pascal_demo.ps1 `
   -Fpc "<path-to-fpc.exe>" `
   -ZCoreDir "<path-to-Z.Core.pas-folder>" `
