@@ -15,6 +15,7 @@ This repository contains only the `whisper-large-v3-turbo` backend in faster-whi
 - **Pascal client and CLI demo (1700):** `clients/pascal/` contains the shared ASR client units; `demos/pascal/_1700_ZASR_Whisper_CLI/zasr_demo_cli.lpr` is a one-backend 10-check self-test that builds with FPC 3.2.2 and Lazarus.
 - **Responsive WebUI and mobile web demo (1701):** upload an audio clip or use a built-in sample from a desktop or mobile browser. Requests go through the LingoFuse HTTP Bridge (`POST /ASR/asr.transcribe`), then to the resident `ipc:asr` service.
 - **Audio-file batch demo (1702):** transcribe one file or a folder of audio files and write `batch_report.json` and `batch_report.md`.
+- **Native context and hotwords:** `asr.transcribe` accepts optional `context` (up to 2000 characters, `prompt` alias, mapped to faster-whisper `initial_prompt`) and `hotwords` (up to 500 characters or a string array, mapped to faster-whisper `hotwords`). The response echoes `requested_context`, `requested_context_chars`, and `requested_hotwords`.
 - **Beginner-friendly defaults:** the service finds a working control Python automatically when `ASR_SERVICE_PYTHON` is not set, checks every required model file before reporting ready, and exposes clear error codes for unsupported languages, missing audio, and unknown models.
 
 ## Verified results in this release
@@ -211,6 +212,7 @@ flowchart LR
 - **Audio size:** the service accepts files up to 256 MB; the WebUI upload proxy accepts up to 128 MB.
 - **Long audio:** faster-whisper processes long recordings automatically in 30-second windows, but CPU transcription time grows linearly. Use a GPU or split long recordings into shorter files for interactive demos.
 - **ITN flag:** `use_itn` is accepted for API compatibility with other zASR backends. Whisper writes punctuated text directly, so the flag does not change decoding; it is echoed in the response.
+- **Context and hotwords pass-through:** `context` (or `prompt`) becomes `initial_prompt`; `hotwords` becomes `hotwords`. Both are optional and empty by default.
 - **Emotion and event fields:** returned as empty strings because Whisper does not produce emotion or audio-event tags. The WebUI shows compute type and language confidence instead.
 - **Network:** transcription is fully offline after weights are installed. The downloader and WebUI server use localhost only unless the user opens the WebUI to the LAN for a phone demo.
 

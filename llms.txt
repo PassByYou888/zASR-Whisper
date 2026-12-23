@@ -20,6 +20,7 @@ Single-backend speech-to-text project: Whisper large-v3-turbo through faster-whi
 - Pascal client units in clients/pascal; FPC 3.2.2 build verified
 - Responsive WebUI on port 8092 through LingoFuse HTTP Bridge on 127.0.0.1:8082
 - File-batch transcription with JSON and Markdown reports
+- Native context and hotwords through optional `context` (alias `prompt`, mapped to faster-whisper `initial_prompt`) and `hotwords` (mapped to faster-whisper `hotwords`) transcribe fields
 
 ## Model source
 
