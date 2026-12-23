@@ -69,6 +69,8 @@ Parameters:
 - `audio_path` (required): absolute or relative path to a local audio file. Relative paths resolve against the service working directory. `input` is accepted as an alias.
 - `language` (optional, default `auto`): `auto` for language detection, or one of the 100 supported codes.
 - `use_itn` (optional, default `true`): accepted for compatibility with other zASR backends. Whisper writes punctuated text directly, so the flag does not change decoding and is echoed in the response as `itn` and `requested_itn`.
+- `context` (optional, default empty): up to 2000 characters of in-context text passed to faster-whisper as `initial_prompt`. `prompt` is accepted as an alias.
+- `hotwords` (optional, default empty): up to 500 characters of hotwords passed to faster-whisper as `hotwords`. A JSON array of strings is also accepted; items are joined with the Chinese enumeration comma.
 - `model` (optional, default `whisper-large-v3-turbo`): model id or alias. `engine` is accepted as an alias for `model`.
 
 Response `data` fields:
@@ -79,6 +81,9 @@ Response `data` fields:
 - `language_probability`: detection confidence from 0.0 to 1.0 (for example `1.0` for `en.mp3`).
 - `emotion`, `event`: empty strings; Whisper does not emit emotion or audio-event tags.
 - `itn`, `requested_itn`: echoed `use_itn` values.
+- `requested_context`: boolean, `true` when a non-empty `context` or `hotwords` reached the service.
+- `requested_context_chars`: length of the normalized `context` string after trimming and truncation.
+- `requested_hotwords`: boolean, `true` when non-empty `hotwords` reached the service.
 - `tags`: empty array.
 - `segments`: array of `{start, end, text}` objects in seconds.
 - `duration_s`: audio duration in seconds.
@@ -169,7 +174,7 @@ Every error response uses `{"ok": false, "error": {"code": "...", "message": "..
 POST http://127.0.0.1:8082/ASR/asr.transcribe
 Content-Type: application/json
 
-{"audio_path": "...", "language": "auto", "use_itn": true, "model": "whisper-large-v3-turbo"}
+{"audio_path": "...", "language": "auto", "use_itn": true, "model": "whisper-large-v3-turbo", "context": "optional domain terms or reference text", "hotwords": "optional hotwords"}
 ```
 
 The bridge accepts a JSON `data` object in the POST body, forwards it to App `ASR` on `ipc:asr`, and returns the service JSON envelope. A successful call returns HTTP 200 with `"ok": true`; model, audio, or inference errors are returned in a JSON error envelope. The WebUI and file-batch demo both use this route.
