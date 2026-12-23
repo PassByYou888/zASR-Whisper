@@ -448,6 +448,12 @@ class EngineRegistry:
             use_itn = use_itn.strip().lower() not in ("0", "false", "no", "off", "")
         else:
             use_itn = bool(use_itn)
+        context = str(params.get("context") or params.get("prompt") or "").strip()[:2000]
+        raw_hotwords = params.get("hotwords") or ""
+        if isinstance(raw_hotwords, (list, tuple)):
+            hotwords = "、".join(str(x).strip() for x in raw_hotwords if str(x).strip())
+        else:
+            hotwords = str(raw_hotwords).strip()[:500]
 
         worker = self._workers[name]
         timeout = float(spec.get("call_timeout_s") or self.cfg.get("worker_call_timeout_s") or 300)
@@ -461,6 +467,8 @@ class EngineRegistry:
                 audio_path=audio_path,
                 language=language,
                 use_itn=use_itn,
+                context=context,
+                hotwords=hotwords,
             )
         except Exception:
             with self._counter_lock:
@@ -475,6 +483,9 @@ class EngineRegistry:
         res["audio_format"] = ext.lstrip(".")
         res["requested_language"] = language
         res["requested_itn"] = use_itn
+        res["requested_context"] = bool(context or hotwords)
+        res["requested_context_chars"] = len(context)
+        res["requested_hotwords"] = bool(hotwords)
         res["wall_ms"] = wall_ms
         return res
 
