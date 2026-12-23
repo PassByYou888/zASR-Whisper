@@ -222,6 +222,8 @@ def transcribe(q):
     if allowed and language not in allowed:
         raise ValueError("language %r is not supported (choose from: %s)" % (language, ", ".join(allowed)))
     use_itn = bool(q.get("use_itn", True))
+    context = str(q.get("context") or "").strip()[:2000] or None
+    hotwords = str(q.get("hotwords") or "").strip()[:500] or None
 
     duration_s, src_sr, channels = _audio_meta(audio_path)
     t0 = time.perf_counter()
@@ -235,6 +237,8 @@ def transcribe(q):
         beam_size=int(_state.get("beam_size") or 5),
         vad_filter=False,
         condition_on_previous_text=False,
+        initial_prompt=context,
+        hotwords=hotwords,
     )
     segments = []
     parts = []
