@@ -1,0 +1,307 @@
+object ASRDemoForm: TASRDemoForm
+  Left = 180
+  Top = 60
+  Width = 1320
+  Height = 1000
+  Constraints.MinHeight = 900
+  Constraints.MinWidth = 1160
+  Caption = 'zASR-Whisper x LingoFuse Speech-to-Text Self-Test (LCL)'
+  ClientHeight = 1000
+  ClientWidth = 1320
+  Color = clBtnFace
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  Position = poScreenCenter
+  OnClose = FormClose
+  OnCreate = FormCreate
+  TextHeight = 21
+  object pnlHeader: TPanel
+    Left = 0
+    Top = 0
+    Width = 1320
+    Height = 214
+    Align = alTop
+    BevelOuter = bvNone
+    Color = clWhite
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 0
+    object lblTitle: TLabel
+      Left = 16
+      Top = 10
+      Width = 1240
+      Height = 32
+      Anchors = [akLeft, akTop, akRight]
+      Caption = 'zASR-Whisper Speech-to-Text Self-Test'
+      Font.Color = clNavy
+      Font.Height = -24
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      Transparent = True
+    end
+    object lblPurpose: TLabel
+      Left = 16
+      Top = 46
+      Width = 1288
+      Height = 48
+      Anchors = [akLeft, akTop, akRight]
+      AutoSize = False
+      Caption = 'Purpose: verify the zASR-Whisper speech-to-text chain end to end (Python/faster-whisper worker, LingoFuse App ASR, Pascal client, Whisper large-v3-turbo model). Click path: set Endpoint, Audio and Language below, then click [Run 10-check self-test] and review the check table, transcript preview and run log. The --auto switch performs that click once automatically.'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      WordWrap = True
+    end
+    object lblEndpoint: TLabel
+      Left = 16
+      Top = 110
+      Width = 82
+      Height = 24
+      Caption = 'Endpoint'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+    object edEndpoint: TEdit
+      Left = 104
+      Top = 106
+      Width = 202
+      Height = 30
+      Font.Height = -16
+      Font.Name = 'Consolas'
+      ParentFont = False
+      TabOrder = 0
+      Text = 'ipc:asr'
+    end
+    object lblAudio: TLabel
+      Left = 324
+      Top = 110
+      Width = 58
+      Height = 24
+      Caption = 'Audio'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+    object edAudio: TEdit
+      Left = 388
+      Top = 106
+      Width = 270
+      Height = 30
+      Font.Height = -16
+      Font.Name = 'Consolas'
+      ParentFont = False
+      TabOrder = 1
+      Text = 'en.mp3'
+    end
+    object lblLanguage: TLabel
+      Left = 678
+      Top = 110
+      Width = 84
+      Height = 24
+      Caption = 'Language'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+    object cbLanguage: TComboBox
+      Left = 770
+      Top = 106
+      Width = 132
+      Height = 29
+      Style = csDropDownList
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      TabOrder = 2
+    end
+    object chkItn: TCheckBox
+      Left = 924
+      Top = 108
+      Width = 150
+      Height = 26
+      Caption = 'Use ITN'
+      Checked = True
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      State = cbChecked
+      TabOrder = 3
+    end
+    object btnRun: TButton
+      Left = 16
+      Top = 158
+      Width = 214
+      Height = 42
+      Caption = 'Run 10-check self-test'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      TabOrder = 4
+      OnClick = btnRunClick
+    end
+    object lblStatus: TLabel
+      Left = 250
+      Top = 165
+      Width = 840
+      Height = 28
+      Anchors = [akLeft, akTop, akRight]
+      AutoSize = False
+      Caption = 'Ready: click [Run 10-check self-test]'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Layout = tlCenter
+    end
+  end
+  object pnlLeft: TPanel
+    Left = 0
+    Top = 214
+    Width = 600
+    Height = 612
+    Align = alLeft
+    BevelOuter = bvLowered
+    TabOrder = 2
+    object lblChecksCap: TLabel
+      Left = 0
+      Top = 0
+      Width = 600
+      Height = 28
+      Align = alTop
+      Alignment = taCenter
+      AutoSize = False
+      Caption = 'Checks (10 items)'
+      Font.Color = clNavy
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      Layout = tlCenter
+    end
+    object memoChecks: TMemo
+      Left = 0
+      Top = 28
+      Width = 600
+      Height = 584
+      Align = alClient
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -16
+      Font.Name = 'Consolas'
+      Font.Style = []
+      ParentFont = False
+      ReadOnly = True
+      ScrollBars = ssAutoVertical
+      TabOrder = 0
+      WordWrap = True
+    end
+  end
+  object pnlRight: TPanel
+    Left = 600
+    Top = 214
+    Width = 720
+    Height = 612
+    Align = alClient
+    BevelOuter = bvLowered
+    TabOrder = 3
+    object lblOutCap: TLabel
+      Left = 0
+      Top = 0
+      Width = 720
+      Height = 28
+      Align = alTop
+      Alignment = taCenter
+      AutoSize = False
+      Caption = 'Service information and transcript preview'
+      Font.Color = clNavy
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      Layout = tlCenter
+    end
+    object memoOut: TMemo
+      Left = 0
+      Top = 28
+      Width = 720
+      Height = 584
+      Align = alClient
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -16
+      Font.Name = 'Consolas'
+      Font.Style = []
+      ParentFont = False
+      ReadOnly = True
+      ScrollBars = ssAutoVertical
+      TabOrder = 0
+      WordWrap = True
+    end
+  end
+  object pnlBottom: TPanel
+    Left = 0
+    Top = 826
+    Width = 1320
+    Height = 174
+    Align = alBottom
+    BevelOuter = bvLowered
+    TabOrder = 1
+    object lblLogCap: TLabel
+      Left = 0
+      Top = 0
+      Width = 1320
+      Height = 26
+      Align = alTop
+      Alignment = taCenter
+      AutoSize = False
+      Caption = 'Run log (also written to <exe>_run.log)'
+      Font.Color = clNavy
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      Layout = tlCenter
+    end
+    object memoLog: TMemo
+      Left = 0
+      Top = 26
+      Width = 1320
+      Height = 148
+      Align = alClient
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -16
+      Font.Name = 'Consolas'
+      Font.Style = []
+      ParentFont = False
+      ReadOnly = True
+      ScrollBars = ssAutoVertical
+      TabOrder = 0
+      WordWrap = False
+    end
+  end
+  object TimerLog: TTimer
+    Interval = 40
+    OnTimer = TimerLogTimer
+    Left = 940
+    Top = 640
+  end
+  object TimerAuto: TTimer
+    Enabled = False
+    Interval = 500
+    OnTimer = TimerAutoTimer
+    Left = 1000
+    Top = 640
+  end
+  object TimerClose: TTimer
+    Enabled = False
+    Interval = 900
+    OnTimer = TimerCloseTimer
+    Left = 1060
+    Top = 640
+  end
+end
