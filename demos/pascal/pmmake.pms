@@ -27,7 +27,7 @@ discover '.' begin
   missing  = generate;
   existing = correct;
   kind     = console;
-  unitpath = '..\..\clients\pascal';
+  unitpath = '..\..\clients\pascal', 'zcore';
   output   = 'Binary';
   intdir   = '..\..\..\Temp\dcu\${project}';
 end

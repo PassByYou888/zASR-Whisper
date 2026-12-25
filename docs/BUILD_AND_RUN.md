@@ -1,5 +1,8 @@
 # Build and Run
 
+> **Z core units are bundled**: the complete Z core Pascal source copy ships in `demos\pascal\zcore`; `-ZCoreDir` / `Z_CORE_DIR` defaults to that folder, so no external Z core path is required.
+
+
 This guide covers a clean setup on Windows x64, the commands for starting and stopping the service, and the FPC build for the Pascal demo. Linux and macOS commands are included where they are portable; runtime verification in this release was done on Windows x64.
 
 ## Requirements
