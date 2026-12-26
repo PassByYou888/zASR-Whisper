@@ -267,9 +267,9 @@ flowchart LR
 - **结论**：如不能接受上述任一残余风险，请先替换相关组件、取得授权或停止使用/分发。
 
 <!-- ZMODELS:START -->
-## 可用模型（ModelScope PassByYou888）
+## 可用大模型（ModelScope PassByYou888）
 
-本项目使用的本地模型由 [PassByYou888](https://www.modelscope.cn/organization/PassByYou888) 托管在 ModelScope（共 9 个适用模型）。各模型在本项目中的角色、上游来源、许可与下载命令见 [MODELS.md](MODELS.md)。网页存档：[zpascal.net/models.html](https://zpascal.net/models.html)。
+本项目的本地大模型由 [PassByYou888](https://www.modelscope.cn/organization/PassByYou888) 托管在 ModelScope，共 15 个适用模型；每个模型在本项目中的作用、原始发源地（上游）、许可与下载命令见 [MODELS.md](MODELS.md)，网站存档见 [zpascal.net/models.html](https://zpascal.net/models.html)。
 
-适用模型：`campplus-3dspeaker-16k`, `frcrn-ans-cirm-16k`, `emotion2vec-plus-large`, `zipformer-audio-tagging`, `dolphin-cn-dialect-base`, `dolphin-small`, `tele-speech-asr1.0-base`, `seaco-paraformer-large`, `belle-whisper-large-v3-turbo-zh-ct2`
+适用模型：`campplus-3dspeaker-16k`、`frcrn-ans-cirm-16k`、`emotion2vec-plus-large`、`zipformer-audio-tagging`、`dolphin-cn-dialect-base`、`dolphin-small`、`tele-speech-asr1.0-base`、`seaco-paraformer-large`、`belle-whisper-large-v3-turbo-zh-ct2`、`glm-asr-nano-2512`、`dolphin-cn-dialect-small`、`chinese-wav2vec2-base`、`speech-eres2netv2-sv-zh-cn-16k`、`speech-campplus-speaker-diarization-common`、`tele-speech-asr1.0-large-kespeech`
 <!-- ZMODELS:END -->
