@@ -12,6 +12,7 @@ object ASRDemoForm: TASRDemoForm
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -16
+  Font.Quality = fqCleartypeNatural
   Font.Name = 'Segoe UI'
   Font.Style = []
   Position = poScreenCenter
@@ -38,6 +39,7 @@ object ASRDemoForm: TASRDemoForm
       Caption = 'zASR-Whisper Speech-to-Text Self-Test'
       Font.Color = clNavy
       Font.Height = -24
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
       ParentFont = False
@@ -52,6 +54,7 @@ object ASRDemoForm: TASRDemoForm
       AutoSize = False
       Caption = 'Purpose: verify the zASR-Whisper speech-to-text chain end to end (Python/faster-whisper worker, LingoFuse App ASR, Pascal client, Whisper large-v3-turbo model). Click path: set Endpoint, Audio and Language below, then click [Run 10-check self-test] and review the check table, transcript preview and run log. The --auto switch performs that click once automatically.'
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
       WordWrap = True
@@ -63,6 +66,7 @@ object ASRDemoForm: TASRDemoForm
       Height = 24
       Caption = 'Endpoint'
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
     end
@@ -72,6 +76,7 @@ object ASRDemoForm: TASRDemoForm
       Width = 202
       Height = 30
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Consolas'
       ParentFont = False
       TabOrder = 0
@@ -84,6 +89,7 @@ object ASRDemoForm: TASRDemoForm
       Height = 24
       Caption = 'Audio'
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
     end
@@ -93,6 +99,7 @@ object ASRDemoForm: TASRDemoForm
       Width = 270
       Height = 30
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Consolas'
       ParentFont = False
       TabOrder = 1
@@ -105,6 +112,7 @@ object ASRDemoForm: TASRDemoForm
       Height = 24
       Caption = 'Language'
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
     end
@@ -115,6 +123,7 @@ object ASRDemoForm: TASRDemoForm
       Height = 29
       Style = csDropDownList
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
       TabOrder = 2
@@ -127,6 +136,7 @@ object ASRDemoForm: TASRDemoForm
       Caption = 'Use ITN'
       Checked = True
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
       State = cbChecked
@@ -139,6 +149,7 @@ object ASRDemoForm: TASRDemoForm
       Height = 42
       Caption = 'Run 10-check self-test'
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
       TabOrder = 4
@@ -153,6 +164,7 @@ object ASRDemoForm: TASRDemoForm
       AutoSize = False
       Caption = 'Ready: click [Run 10-check self-test]'
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
       Layout = tlCenter
@@ -177,6 +189,7 @@ object ASRDemoForm: TASRDemoForm
       Caption = 'Checks (10 items)'
       Font.Color = clNavy
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
       ParentFont = False
@@ -191,6 +204,7 @@ object ASRDemoForm: TASRDemoForm
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Consolas'
       Font.Style = []
       ParentFont = False
@@ -219,6 +233,7 @@ object ASRDemoForm: TASRDemoForm
       Caption = 'Service information and transcript preview'
       Font.Color = clNavy
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
       ParentFont = False
@@ -233,6 +248,7 @@ object ASRDemoForm: TASRDemoForm
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Consolas'
       Font.Style = []
       ParentFont = False
@@ -261,6 +277,7 @@ object ASRDemoForm: TASRDemoForm
       Caption = 'Run log (also written to <exe>_run.log)'
       Font.Color = clNavy
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
       ParentFont = False
@@ -275,6 +292,7 @@ object ASRDemoForm: TASRDemoForm
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Consolas'
       Font.Style = []
       ParentFont = False
